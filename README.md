@@ -3,7 +3,7 @@
 한 달에 번 돈과 나간 돈(카드·대출·보험·교육비 등)을 한눈에 정리하는 나 혼자 쓰는 홈화면 앱(PWA).
 다크 모드 화면이며, 링크를 열면 바로 뜨는 화면은 `zam-budget/` 폴더에 있습니다.
 
-https://eomzzam-hub.github.io/zam-budget/ — 지금 살아 있는 빌드 `20261210-7` (서비스 워커 `zam-budget-v7`)
+https://eomzzam-hub.github.io/zam-budget/ — 지금 살아 있는 빌드 `20261210-8` (서비스 워커 `zam-budget-v8`)
 
 ## 무엇을 하는 앱인가
 
