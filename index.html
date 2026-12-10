@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAM">
-<meta name="app-build" content="20261210-11">
+<meta name="app-build" content="20261210-12">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -851,9 +851,17 @@ function netFail(){
 function guard(p){
   return p.catch(function(err){
     if (err && err.code) throw err;
+    // 시간을 넘겨 끊은 요청 — 브라우저가 주는 'signal is aborted without reason' 대신 알아볼 수 있는 말로
+    if (err && (err.name === 'AbortError' || err.code === 20)){
+      var slow = new Error('서버 응답이 늦습니다. 잠시 뒤 다시 시도해 주세요.');
+      slow.code = 'TIMEOUT';
+      throw slow;
+    }
     throw netFail();
   });
 }
+// 서버가 응답하지 않은 경우(끊김·시간 넘김) — 못 보낸 것은 큐에 두고 다음에 다시 보낸다
+function netErr(err){ return !!(err && (err.code === 'NETWORK' || err.code === 'TIMEOUT')); }
 function apiGet(action){
   var url = API_URL + (API_URL.indexOf('?') >= 0 ? '&' : '?')
     + 'action=' + encodeURIComponent(action)
@@ -1453,7 +1461,7 @@ function saveEntry(entry){
       showLock('비밀번호가 바뀌었습니다. 다시 입력해 주세요.');
       return false;
     }
-    if (res.error && res.error.code === 'NETWORK'){
+    if (netErr(res.error)){
       setSaveState('off', '연결 안 됨 · ' + queueCount() + '건');
       toast('서버에 못 닿아 이 기기에 저장했습니다. 연결되면 다시 보냅니다');
       return true;                    // 이 기기에는 들어갔다
