@@ -119,6 +119,8 @@ def js(expr):
     return json.loads(ctx.eval("JSON.stringify(%s)" % expr))
 
 
+# 이 시험은 '이 기기 저장' 모드만 본다 — 배포본에 들어 있는 서버 주소는 잠시 비워 둔다
+ev("API_URL = '';")
 # boot 은 readyState='loading' 이라 DOMContentLoaded 리스너만 걸고 끝난다 → 직접 화면을 세운다
 ev("showLock(''); renderAll();")
 

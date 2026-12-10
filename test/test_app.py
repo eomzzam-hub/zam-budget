@@ -145,6 +145,7 @@ check("앱 이름", "<title>ZAM 수입 지출 관리</title>" in HTML)
 check("manifest 연결", 'href="manifest.json"' in HTML)
 check("서비스 워커 등록", "serviceWorker" in HTML and "sw.js" in HTML)
 check("캐시 먼저 그리기", "cacheLoad()" in HTML and "cacheSave(" in HTML)
+check("서버(Apps Script) 주소 연결", "var API_URL = 'https://script.google.com/macros/s/" in HTML)
 check("쓰기 응답 반영(왕복 1회)", "data.entries" in HTML)
 
 b = re.search(r'<meta name="app-build" content="([^"]+)">', HTML)
