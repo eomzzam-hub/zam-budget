@@ -4,11 +4,14 @@
 iframe{display:block;border:0;}</style></head>
 <body><iframe id="f" src="../index.html" width="390" height="845"></iframe>
 <script>
-// 안쪽 화면이 정확히 390px 이 되게 스크롤바 폭만큼 넓혀 잡는다(휴대폰 화면 확인용)
+// 안쪽 화면 폭이 정확히 390px 이 되게 스크롤바 폭만큼 iframe 을 넓힌다(휴대폰 화면 확인용)
 var f = document.getElementById('f');
 function fit(){
-  var extra = 390 - f.contentWindow.innerWidth;
-  if (extra > 0) f.style.width = (390 + extra) + 'px';
+  try {
+    var cw = f.contentDocument.documentElement.clientWidth;
+    var extra = 390 - cw;
+    f.style.width = (extra > 0 ? 390 + extra : 390) + 'px';
+  } catch (e) {}
 }
-f.addEventListener('load', function(){ fit(); setTimeout(fit, 300); setTimeout(fit, 1200); });
+f.addEventListener('load', function(){ fit(); setTimeout(fit, 200); setTimeout(fit, 800); setTimeout(fit, 1600); });
 </script></body></html>
