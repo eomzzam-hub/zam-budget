@@ -134,6 +134,7 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .catcard .cv.exp{color:var(--expense);}
   .catcard .cv.inc{color:var(--income);}
+  .catcard .cv.zero{color:var(--faint);}
   .catcard .cs{font-size:9.5px;font-weight:800;color:var(--faint);letter-spacing:-.01em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .catcard .cs.ex{color:#b07a00;}
@@ -853,6 +854,17 @@ function renderFilters(){
   }
 }
 
+/* 처음 열 때 — 자료가 있는 가장 최근 해, 그 해가 올해면 이번 달. 사용자가 손대면 그대로 둔다. */
+function applyDefaultFilter(){
+  if (state.touched) return;
+  var now = new Date();
+  var y = String(now.getFullYear());
+  var years = yearList(state.entries, y);
+  state.year = years[0] || y;
+  state.month = (state.year === y) ? String(now.getMonth() + 1) : '';
+  state.cat = '';
+}
+
 function baseFilter(){
   return { year: state.year, month: state.month, cat: '' };     // 항목별 합계는 항목 필터를 무시
 }
@@ -890,6 +902,7 @@ function renderCats(){
     grid[i].addEventListener('click', function(){
       var c = this.getAttribute('data-cat');
       state.cat = (state.cat === c) ? '' : c;
+      state.touched = true;
       state.view = 'list';
       renderAll();
       var sec = $('listSec');
@@ -908,7 +921,7 @@ function catCardsHtml(list, type){
     var name = cats[j];
     var c = totals[name] || { amount: 0, count: 0, excluded: 0, exCount: 0 };
     var on = state.cat === name ? ' on' : '';
-    var cls = type === 'income' ? 'inc' : 'exp';
+    var cls = (type === 'income' ? 'inc' : 'exp') + (c.amount ? '' : ' zero');
     var sub = c.count ? (c.count + '건') : '기록 없음';
     if (c.exCount) sub = c.count + '건 · 제외 ' + comma(c.excluded);
     html += '<button type="button" class="catcard' + on + '" data-cat="' + esc(name) + '">'
@@ -1001,6 +1014,7 @@ function renderMonths(){
     btns[j].addEventListener('click', function(){
       var m = this.getAttribute('data-month');
       state.month = (String(state.month) === m) ? '' : m;
+      state.touched = true;
       state.view = 'list';
       renderAll();
       var sec = $('listSec');
@@ -1059,6 +1073,7 @@ function unlock(pin){
       state.ready = true;
       var local = readLocal();
       if (local && local.length) state.entries = local;
+      applyDefaultFilter();
       hideLock();
       renderAll();
       resolve(true);
@@ -1138,6 +1153,7 @@ function maybeMigrate(serverList){
 
 function adopt(list){
   state.entries = normList(list);
+  applyDefaultFilter();
   state.lastSync = Date.now();
   if (API_URL && !readLocalOnly()) writeLocal(state.entries);
   cacheSave(state.entries);
@@ -1327,6 +1343,10 @@ function closeSheet(fromPop){
   if (!fromPop && history.state && history.state.zamSheet) history.back();
 }
 
+function isBaseCat(type, name){
+  return ((type === 'income' ? CAT_INCOME : CAT_EXPENSE).indexOf(name) >= 0);
+}
+
 function paintSheet(){
   var f = state.form;
   var tb = document.querySelectorAll('#fType button');
@@ -1349,8 +1369,8 @@ function paintSheet(){
     html += '<button type="button"' + (f.category === name ? ' class="on"' : '')
       + ' data-cat="' + esc(name) + '">' + esc(name) + '</button>';
   }
-  if (f.type === 'income' && !f.custom){
-    html += '<button type="button" data-custom="1">직접입력</button>';
+  if (f.type === 'income'){
+    html += '<button type="button" data-custom="1"' + (f.custom === ' ' ? ' class="on"' : '') + '>직접입력</button>';
   }
   $('fCat').innerHTML = html;
   $('fCatCustom').classList.toggle('hide', !(f.type === 'income' && f.custom));
@@ -1373,7 +1393,8 @@ function paintSheet(){
       }
       var c = this.getAttribute('data-cat');
       f.category = c;
-      if (f.custom && cats.indexOf(f.custom) >= 0 && c !== f.custom) f.custom = '';
+      // 기본 항목을 고르면 직접 입력은 닫고, 직접 넣은 항목을 고르면 그 글자를 그대로 둔다
+      f.custom = isBaseCat(f.type, c) ? '' : c;
       if (f.type === 'expense' && CARD_AUTO[c]) f.exclude = true;
       paintSheet();
     });
@@ -1494,14 +1515,17 @@ function boot(){
 
   $('yearSel').addEventListener('change', function(){
     state.year = this.value || '';
+    state.touched = true;
     renderAll();
   });
   $('monthSel').addEventListener('change', function(){
     state.month = this.value || '';
+    state.touched = true;
     renderAll();
   });
   $('catSel').addEventListener('change', function(){
     state.cat = this.value || '';
+    state.touched = true;
     renderAll();
   });
   var tabs = document.querySelectorAll('.vtabs button');
@@ -1533,6 +1557,7 @@ function boot(){
     // 기억한 PIN 이 있으면 서버 응답을 기다리지 않고 이 기기의 마지막 목록으로 바로 연다.
     var local = readLocal() || cacheLoad();
     state.entries = normList(local || []);
+    applyDefaultFilter();
     state.ready = true;
     hideLock();
     renderAll();
