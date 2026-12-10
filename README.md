@@ -3,7 +3,7 @@
 한 달에 번 돈과 나간 돈(카드·대출·보험·교육비 등)을 한눈에 정리하는 나 혼자 쓰는 홈화면 앱(PWA).
 구글 시트에 저장하고, 링크를 열면 바로 뜨는 화면은 `zam-budget/` 폴더에 있습니다.
 
-https://eomzzam-hub.github.io/zam-budget/
+https://eomzzam-hub.github.io/zam-budget/ — 지금 살아 있는 빌드 `20261210-6` (서비스 워커 `zam-budget-v6`)
 
 ## 무엇을 하는 앱인가
 
@@ -57,13 +57,21 @@ https://eomzzam-hub.github.io/zam-budget/
    (주소를 넣고 `app-build`·서비스 워커 캐시 이름을 함께 올린 뒤 푸시하면 설치된 앱도 새 화면으로 바뀐다)
 6. 주소를 넣기 전에도 앱은 **이 기기 저장 모드**로 그대로 쓸 수 있고, 주소를 넣고 처음 열 때 이 기기에 있던 기록을 서버로 한 번 옮긴다
 
+3. (권장) `downloads/zam_budget_Code_gs-2.txt` 로 한 번 더 배포하면 `updated_at` 열이 긴 날짜 문자열 대신
+   `2026-12-10T19:48:19` 처럼 깔끔하게 남는다(안 해도 앱 동작은 같다).
+
+지금 배포된 웹 앱: `https://script.google.com/macros/s/AKfycbxZ8G9u4DYQL8_Qw8gZPxgu8Gw7mBOVQKqoZ79Ld413ViyiFXxIcy0RRIWtr-33-oI/exec`
+
 ### 2) GitHub Pages
 
-저장소 `eomzzam-hub/zam-budget`(public) → `main` 브랜치 루트를 Pages 소스로.
+저장소 `eomzzam-hub/zam-budget`(public) → `main` 브랜치 루트를 Pages 소스로. 켜져 있다.
 
 ```bash
 bash deploy.sh
 ```
+
+- GitHub 연결에 Pages 켜기 권한이 없어서 Pages 는 저장소 Settings → Pages 에서 한 번 직접 켰다.
+- 앱 화면을 고치면 `app-build` 와 `sw.js` 의 `CACHE` 이름을 함께 올려야 설치된 앱이 새 화면으로 바뀐다.
 
 ## 검사
 
