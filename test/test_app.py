@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ZAM 수입 지출 관리 — 화면(app) 검사.
+
+1) 문법 — esprima 로 두 <script> 블록
+2) 계산 — quickjs 로 순수 함수만 불러 확인
+   · 연도 · 월 · 항목 필터
+   · 총 지출·남은 돈에서 '카드포함(총합계 제외)' 을 뺀다(이중 계산 방지)
+   · 항목별 합계에는 '카드포함' 도 그대로 들어간다
+   · 월별 요약(1~12월) 수입·지출·남은 돈
+   · 연도 목록 · 직접 입력 항목 · 날짜별 묶기 · 콤마
+3) 화면 — 잠금(PIN) 화면, 필터 3개, 교육비 자동 카드포함, 내역 추가/수정/삭제 단추, 월별 요약 탭
+
+사용: python3 test/test_app.py
+"""
+import json
+import pathlib
+import re
+import sys
+
+import esprima
+import quickjs
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+
+fails = []
+
+
+def check(name, cond, extra=""):
+    print(("  OK   " if cond else "  FAIL ") + name + (("  " + str(extra)) if extra else ""))
+    if not cond:
+        fails.append(name)
+
+
+print("[1] 문법")
+blocks = re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", HTML, re.S)
+check("script 블록 1개", len(blocks) == 1, len(blocks))
+APP = blocks[0] if blocks else ""
+try:
+    esprima.parseScript(APP)
+    check("앱 스크립트 문법", True)
+except Exception as e:  # noqa: BLE001
+    check("앱 스크립트 문법", False, e)
+
+print("[2] 계산")
+ctx = quickjs.Context()
+ctx.eval("var module = { exports: {} };")
+ctx.eval(APP)
+Z = "module.exports"
+
+
+def js(expr):
+    return json.loads(ctx.eval("JSON.stringify(%s)" % expr))
+
+
+def call(fn, *args):
+    payload = ",".join(json.dumps(a, ensure_ascii=False) for a in args)
+    return js("%s.%s(%s)" % (Z, fn, payload))
+
+
+ROWS = [
+    {"id": "a", "date": "2026-12-10", "type": "income", "category": "급여", "amount": 3200000},
+    {"id": "b", "date": "2026-12-03", "type": "expense", "category": "신용카드", "amount": 452000,
+     "memo": "12월 카드값"},
+    {"id": "c", "date": "2026-12-05", "type": "expense", "category": "교육비", "amount": 250000,
+     "exclude_total": True, "memo": "태권도"},
+    {"id": "d", "date": "2026-12-05", "type": "expense", "category": "보험", "amount": 100000},
+    {"id": "e", "date": "2026-11-20", "type": "expense", "category": "경조사비", "amount": 200000},
+    {"id": "f", "date": "2025-06-01", "type": "income", "category": "기타수입", "amount": 500000},
+]
+entries = call("normList", ROWS)
+
+check("정렬 — 최신 날짜 위", [e["id"] for e in entries][:3] == ["a", "d", "c"], [e["date"] for e in entries])
+
+f12 = call("filterEntries", entries, {"year": "2026", "month": "12", "cat": ""})
+check("2026년 12월 → 4건", len(f12) == 4, len(f12))
+
+f_cat = call("filterEntries", entries, {"year": "2026", "month": "", "cat": "교육비"})
+check("항목 필터", len(f_cat) == 1 and f_cat[0]["category"] == "교육비", f_cat)
+
+f_year = call("filterEntries", entries, {"year": "2025", "month": "", "cat": ""})
+check("연도 필터", len(f_year) == 1 and f_year[0]["amount"] == 500000, f_year)
+
+t = call("calcTotals", f12)
+check("총 수입", t["income"] == 3200000, t)
+check("총 지출 — 카드포함 25만 제외", t["expense"] == 552000, t)
+check("남은 돈 — 카드포함 빼고 계산", t["remain"] == 2648000, t)
+check("카드포함 합계 따로", t["excluded"] == 250000, t)
+
+ct = call("catTotals", f12)
+edu = [x for x in ct if x["category"] == "교육비"][0]
+check("항목별 합계 — 교육비 25만 그대로", edu["amount"] == 250000, edu)
+check("항목별 합계 — 제외 표시", edu["excluded"] == 250000 and edu["exCount"] == 1, edu)
+card = [x for x in ct if x["category"] == "신용카드"][0]
+check("항목별 합계 — 신용카드", card["amount"] == 452000 and card["excluded"] == 0, card)
+
+m = call("monthRows", entries, "2026")
+check("월별 12줄", len(m) == 12, len(m))
+d12 = m[11]
+check("12월 수입", d12["income"] == 3200000, d12)
+check("12월 지출(카드포함 제외)", d12["expense"] == 552000, d12)
+check("12월 남은 돈", d12["remain"] == 2648000, d12)
+check("11월 지출", m[10]["expense"] == 200000, m[10])
+check("1월 빈 달", m[0]["income"] == 0 and m[0]["expense"] == 0 and m[0]["remain"] == 0, m[0])
+
+yl = call("yearList", entries, 2026)
+check("연도 목록 내림차순", yl == ["2026", "2025"], yl)
+
+cl = call("catList", entries, "expense")
+check("지출 항목 7개", len(cl) == 7 and cl[-1] == "교육비", cl)
+check("수입 기본 2개", call("catList", entries, "income") == ["급여", "기타수입"], call("catList", entries, "income"))
+
+custom = call("normList", ROWS + [{"id": "g", "date": "2026-12-09", "type": "income",
+                                    "category": "이자수익", "amount": 12000}])
+check("직접 입력 항목이 목록에 붙는다", call("catList", custom, "income") == ["급여", "기타수입", "이자수익"],
+      call("catList", custom, "income"))
+
+g = call("groupByDate", f12)
+check("날짜별 묶기 — 3일", len(g) == 3, [x["date"] for x in g])
+check("12월 5일 2건", [x for x in g if x["date"] == "2026-12-05"][0]["items"].__len__() == 2, g)
+
+check("콤마", call("comma", 2648000) == "2,648,000", call("comma", 2648000))
+check("콤마 0", call("comma", 0) == "0")
+
+n = call("normEntry", {"date": "2026.12.9", "type": "expense", "amount": "-1500", "exclude_total": "Y"})
+check("날짜 아닌 값은 오늘로", re.match(r"^\d{4}-\d{2}-\d{2}$", n["date"]) is not None, n["date"])
+check("금액 절댓값", n["amount"] == 1500, n["amount"])
+check("exclude_total 'Y' 인식", n["exclude_total"] is True, n)
+check("수입은 카드포함 무시", call("normEntry", {"type": "income", "category": "급여", "amount": 1,
+                                              "exclude_total": True})["exclude_total"] is False)
+
+print("[3] 화면 구조")
+check("PIN 상수 810716", "var LOCAL_PIN = '810716';" in HTML)
+check("잠금 화면", 'id="lockScreen"' in HTML and 'id="lockPin"' in HTML)
+check("연도·월·항목 필터", all(x in HTML for x in ('id="yearSel"', 'id="monthSel"', 'id="catSel"')))
+check("월별 요약 탭", 'data-view="month"' in HTML and 'id="monthTable"' in HTML)
+check("내역 추가 단추", 'id="btnAdd"' in HTML)
+check("교육비 자동 카드포함", "CARD_AUTO = { '교육비': true }" in HTML)
+check("카드포함 토글", 'id="fExBtn"' in HTML and "카드포함 (총합계 제외)" in HTML)
+check("삭제 단추(수정)", 'id="fDel"' in HTML)
+check("수입 항목 급여·기타수입", "CAT_INCOME = ['급여', '기타수입']" in HTML)
+check("지출 6+교육비", "CAT_EXPENSE = ['신용카드', '대출', '보험', '특별지출', '경조사비', '기타', '교육비']" in HTML)
+check("앱 이름", "<title>ZAM 수입 지출 관리</title>" in HTML)
+check("manifest 연결", 'href="manifest.json"' in HTML)
+check("서비스 워커 등록", "serviceWorker" in HTML and "sw.js" in HTML)
+check("캐시 먼저 그리기", "cacheLoad()" in HTML and "cacheSave(" in HTML)
+check("쓰기 응답 반영(왕복 1회)", "data.entries" in HTML)
+
+b = re.search(r'<meta name="app-build" content="([^"]+)">', HTML)
+check("app-build 있음", b is not None, b.group(1) if b else "")
+
+man = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+check("manifest 이름", man["name"] == "ZAM 수입 지출 관리" and man["short_name"] == "ZAM 가계부", man["name"])
+check("아이콘 192·512", [i["sizes"] for i in man["icons"]] == ["192x192", "512x512"], man["icons"])
+check("세로 고정·standalone", man["display"] == "standalone" and man["orientation"] == "portrait")
+
+print()
+if fails:
+    print("실패 %d개: %s" % (len(fails), ", ".join(fails)))
+    sys.exit(1)
+print("모두 통과")
