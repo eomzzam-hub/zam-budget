@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAM 가계부">
-<meta name="app-build" content="20261210-1">
+<meta name="app-build" content="20261210-2">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -92,9 +92,9 @@
     background:#101113;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);
   }
   .sum .deco{
-    position:absolute;right:-46px;top:-34px;width:230px;height:150px;transform:rotate(-8deg);
+    position:absolute;right:-56px;top:-46px;width:210px;height:150px;transform:rotate(-8deg);
     background:repeating-linear-gradient(122deg,#c8102e 0 14px,#f4f4f4 14px 28px,#151515 28px 42px);
-    opacity:.16;pointer-events:none;
+    opacity:.11;pointer-events:none;
   }
   .sum-lab{position:relative;font-size:11.5px;font-weight:800;color:#9aa1ad;letter-spacing:.02em;}
   .sum-big{position:relative;font-size:clamp(27px,8.4vw,34px);font-weight:800;letter-spacing:-.03em;
@@ -273,7 +273,7 @@
   .catpick button.edu.on .tag{background:rgba(255,255,255,.18);color:#ffe9b3;}
 
   .switch{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel2);
-    border-radius:12px;padding:11px 12px;margin-top:6px cursor:pointer;}
+    border-radius:12px;padding:11px 12px;margin-top:6px;cursor:pointer;text-align:left;width:100%;}
   .switch .txt{flex:1 1 auto;min-width:0;}
   .switch .txt b{display:block;font-size:13px;font-weight:800;letter-spacing:-.01em;}
   .switch .txt span{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.35;}
@@ -388,7 +388,7 @@
 <button class="fab" id="btnAdd" type="button"><span class="plus">＋</span>내역 추가</button>
 
 <div class="backdrop" id="backdrop"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true" inert>
   <div class="sheet-in">
     <div class="sheet-head">
       <h3 id="sheetTitle">내역 추가</h3>
@@ -876,12 +876,12 @@ function renderSummary(){
   var big = $('sumBig'), lab = $('sumLab');
   if (big){
     big.className = 'sum-big' + (t.remain < 0 ? ' minus' : '');
-    big.innerHTML = comma(t.remain) + '<span class="won">원</span>';
+    big.innerHTML = (t.remain < 0 ? '−' : '') + comma(t.remain) + '<span class="won">원</span>';
   }
   if (lab) lab.textContent = '남은 돈';
   var inc = $('sumInc'), exp = $('sumExp');
-  if (inc) inc.textContent = signed(t.income, false);
-  if (exp) exp.textContent = '−' + comma(t.expense);
+  if (inc) inc.textContent = t.income ? comma(t.income) : '0';
+  if (exp) exp.textContent = t.expense ? '−' + comma(t.expense) : '0';
   var hint = $('sumHint');
   if (hint){
     var bits = [];
@@ -962,7 +962,8 @@ function renderList(){
       else if (!it.exclude_total) dayNet -= it.amount;
     }
     html += '<div class="day"><div class="dayh"><span class="d">' + esc(dateLabel(grp.date))
-      + '</span><span class="t">' + signed(dayNet, true) + '원</span></div><div class="list">';
+      + '</span>' + (dayNet ? '<span class="t">' + signed(dayNet, true) + '원</span>' : '')
+      + '</div><div class="list">';
     for (var m = 0; m < grp.items.length; m++){
       var e = grp.items[m];
       var isInc = e.type === 'income';
@@ -1329,6 +1330,7 @@ function openSheet(entry){
   $('backdrop').classList.add('show');
   $('sheet').classList.add('show');
   $('sheet').setAttribute('aria-hidden', 'false');
+  if ($('sheet').removeAttribute) $('sheet').removeAttribute('inert');
   document.body.classList.add('locked');
   if (history.pushState) history.pushState({ zamSheet: 1 }, '');
 }
@@ -1339,6 +1341,7 @@ function closeSheet(fromPop){
   $('backdrop').classList.remove('show');
   $('sheet').classList.remove('show');
   $('sheet').setAttribute('aria-hidden', 'true');
+  if ($('sheet').setAttribute) $('sheet').setAttribute('inert', '');
   document.body.classList.remove('locked');
   if (!fromPop && history.state && history.state.zamSheet) history.back();
 }

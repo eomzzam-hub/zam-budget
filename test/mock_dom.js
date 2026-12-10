@@ -26,6 +26,7 @@ function El_(id){
 }
 El_.prototype.addEventListener = function(){};
 El_.prototype.setAttribute = function(k, v){ this.attributes[k] = v; };
+El_.prototype.removeAttribute = function(k){ delete this.attributes[k]; };
 El_.prototype.getAttribute = function(k){ return this.attributes[k] === undefined ? null : this.attributes[k]; };
 El_.prototype.querySelectorAll = function(){ return []; };
 El_.prototype.querySelector = function(){ return null; };
