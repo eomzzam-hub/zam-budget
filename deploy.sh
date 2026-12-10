@@ -28,7 +28,13 @@ echo "· 배포 확인: $URL"
 for i in $(seq 1 40); do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
   echo "  시도 $i: HTTP $code"
-  if [ "$code" = "200" ]; then echo "· 배포 완료: $URL"; exit 0; fi
+  if [ "$code" = "200" ]; then
+    if curl -s "$URL" | grep -q 'ZAM 수입 지출 관리'; then
+      echo "· 배포 완료: $URL"
+      exit 0
+    fi
+    echo "  (200 이지만 아직 예전 화면입니다 — 조금 뒤 다시 확인)"
+  fi
   sleep 10
 done
 echo "· 아직 200이 아닙니다. 1~2분 뒤 $URL 를 새로고침해 보세요."
