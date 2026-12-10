@@ -152,6 +152,18 @@ check("서비스 워커 등록", "serviceWorker" in HTML and "sw.js" in HTML)
 check("캐시 먼저 그리기", "cacheLoad()" in HTML and "cacheSave(" in HTML)
 check("서버(Apps Script) 주소 연결", "var API_URL = 'https://script.google.com/macros/s/" in HTML)
 check("쓰기 응답 반영(왕복 1회)", "data.entries" in HTML)
+check("상태 줄에 '구글 시트' 글자 없음", "구글 시트'" not in HTML and "' · ' + esc(modeTxt)" not in HTML)
+check("전체항목 버튼", 'id="btnAllCats"' in HTML and '>전체항목</button>' in HTML)
+check("'눌러서 그 항목만 보기' 문구 제거", "눌러서 그 항목만 보기" not in HTML)
+check("항목 선택 강조 파란색", "--blue:#60a5fa" in HTML and ".catcard.on{border-color:var(--blue)" in HTML
+      and ".catcard.on .cn{color:var(--blue);}" in HTML and ".catcard.on{border-color:var(--red)" not in HTML)
+check("상단 줄무늬 흰 테두리", ".stripe{height:6px" in HTML and "border-top:1px solid #f5f5f3" in HTML
+      and "border-bottom:1px solid #f5f5f3" in HTML)
+check("내역 배지 아이콘(SVG) — +/− 대신", "catIconSvg(e.category, e.type)" in HTML
+      and "(isInc ? '＋' : '−')" not in HTML)
+for _c in ('신용카드', '대출', '보험', '경조사비', '교육비', '기타', '급여', '기타수입'):
+    check("항목 아이콘 정의 — " + _c, ("'" + _c + "': '<") in HTML)
+check("모르는 항목은 기본 아이콘", "CAT_ICONS[cat] || (type === 'income' ? CAT_ICONS['기타수입'] : CAT_ICONS['기타'])" in HTML)
 
 b = re.search(r'<meta name="app-build" content="([^"]+)">', HTML)
 check("app-build 있음", b is not None, b.group(1) if b else "")

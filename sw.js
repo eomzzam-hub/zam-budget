@@ -1,7 +1,7 @@
 // ZAM — Service Worker
 // 홈화면 앱 설치 조건을 채우고, 인터넷이 없어도 마지막 화면을 보여 준다.
 // app-build(색인 HTML)가 바뀌면 CACHE 이름도 함께 바꿔 예전 화면이 남지 않게 한다.
-var CACHE = 'zam-budget-v9';
+var CACHE = 'zam-budget-v10';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
