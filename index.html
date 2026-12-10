@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAM 가계부">
-<meta name="app-build" content="20261210-3">
+<meta name="app-build" content="20261210-4">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -444,7 +444,7 @@
    · PIN 은 처음 한 번만 입력하면 기기에 기억한다(잠금 버튼을 누르면 지운다).
    · 서버가 있으면 마지막으로 받은 목록을 캐시에 남겨, 앱을 켜자마자 서버 응답 없이 바로 그린다.
 */
-var API_URL = '';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxZ8G9u4DYQL8_Qw8gZPxgu8Gw7mBOVQKqoZ79Ld413ViyiFXxIcy0RRIWtr-33-oI/exec';
 if (typeof window !== 'undefined' && window.ZAM_API_URL) API_URL = window.ZAM_API_URL;   // 배포 전 시험용
 
 var LOCAL_PIN = '810716';
