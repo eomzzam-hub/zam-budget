@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAM 가계부">
-<meta name="app-build" content="20261210-2">
+<meta name="app-build" content="20261210-3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -1292,6 +1292,12 @@ function deleteEntry(id){
 }
 
 /* ---------------------------------------------------------------- 시트 */
+function openEdit(id){
+  for (var i = 0; i < state.entries.length; i++){
+    if (state.entries[i].id === id){ openSheet(state.entries[i]); return; }
+  }
+}
+
 function openSheet(entry){
   state.open = true;
   var f = state.form;
