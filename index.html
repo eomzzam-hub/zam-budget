@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAM">
-<meta name="app-build" content="20261210-13">
+<meta name="app-build" content="20261210-14">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -94,10 +94,12 @@
     color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.55);
   }
   .sum .twins{
-    position:absolute;right:14px;top:8px;width:118px;height:auto;
+    position:absolute;right:42px;top:26px;width:118px;height:auto;
     opacity:.30;pointer-events:none;user-select:none;
-    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 10%);
-    mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 10%);
+  }
+  /* 좁은 폰(≤379px) — 남은 돈 숫자가 길어져도 로고가 '원'과 겹치지 않게 조금 줄여 오른쪽 여백에 붙인다 */
+  @media (max-width:379px){
+    .sum .twins{right:16px;top:30px;width:96px;}
   }
   .sum-lab{position:relative;font-size:11.5px;font-weight:800;color:#9aa1ad;letter-spacing:.02em;}
   .sum-big{position:relative;font-size:clamp(27px,8.4vw,34px);font-weight:800;letter-spacing:-.03em;
@@ -164,7 +166,7 @@
   .item:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;}
   .iright{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
   /* 다음 달 같은 날로 복사 — 신용카드·대출·보험·교육비 줄에만 붙는다 */
-  .copybtn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+  .copybtn{appearance:none;border:1px solid rgba(255,255,255,.07);background:transparent;color:rgba(255,255,255,.24);
     font-size:10px;font-weight:800;letter-spacing:.01em;line-height:1;padding:4px 7px 3px;
     border-radius:6px;cursor:pointer;white-space:nowrap;}
   .copybtn:active{background:var(--text);border-color:var(--text);color:var(--bg);}

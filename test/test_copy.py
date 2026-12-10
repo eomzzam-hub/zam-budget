@@ -110,8 +110,21 @@ check("LG TWINS 로고 파일", (ROOT / "twins-logo.png").is_file())
 check("요약 카드에 로고", 'src="twins-logo.png"' in HTML)
 check("세로 핀스트라이프", "repeating-linear-gradient(90deg,rgba(255,255,255,.055)" in HTML)
 check("사선 무늬 장식 제거", 'class="deco"' not in HTML and "rotate(-8deg)" not in HTML)
-check("서비스 워커 캐시 v13", "'zam-budget-v13'" in SW)
+BUILD = re.search(r'<meta name="app-build" content="([^"]+)">', HTML).group(1)
+CACHE_NAME = "zam-budget-v" + BUILD.split("-")[-1]
+check("서비스 워커 캐시 이름이 빌드와 같음", "'" + CACHE_NAME + "'" in SW, CACHE_NAME)
 check("로고를 오프라인 캐시에도", "./twins-logo.png" in SW)
+
+print("[7] 로고 자리·T자 선명도·Copy 흐림")
+twins_css = re.search(r"\.sum \.twins\{(.*?)\}", HTML, re.S).group(1)
+check("로고 페이드 마스크 없음(모든 글자 같은 선명도)", "mask-image" not in HTML.split("</style>")[0])
+check("로고는 오른쪽 빈 칸에" , "position:absolute" in twins_css and "right:" in twins_css, twins_css.strip()[:60])
+check("로고를 숫자 줄 아래로 내림", re.search(r"top:(2[0-9]|3[0-9])px", twins_css) is not None)
+copy_css = re.search(r"\.copybtn\{(.*?)\}", HTML, re.S).group(1)
+check("Copy 배경 투명", "background:transparent" in copy_css)
+check("Copy 테두리 아주 옅게", "rgba(255,255,255,.07)" in copy_css or "rgba(255,255,255,.08)" in copy_css)
+check("Copy 글자 아주 옅게", re.search(r"color:rgba\(255,255,255,\.2[0-9]\)", copy_css) is not None)
+check("Copy 누르는 표시는 그대로", ".copybtn:active" in HTML)
 
 if fails:
     print("\n실패 %d개: %s" % (len(fails), ", ".join(fails)))
