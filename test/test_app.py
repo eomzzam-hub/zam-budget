@@ -141,7 +141,7 @@ check("교육비 자동 카드포함", "CARD_AUTO = { '교육비': true }" in HT
 check("카드포함 토글", 'id="fExBtn"' in HTML and "카드포함 (총합계 제외)" in HTML)
 check("삭제 단추(수정)", 'id="fDel"' in HTML)
 check("수입 항목 급여·기타수입", "CAT_INCOME = ['급여', '기타수입']" in HTML)
-check("지출 6개(3×2)", "CAT_EXPENSE = ['신용카드', '대출', '보험', '경조사비', '교육비', '기타']" in HTML)
+check("지출 6개(3×2) — 교육비 다음 경조사비", "CAT_EXPENSE = ['신용카드', '대출', '보험', '교육비', '경조사비', '기타']" in HTML)
 check("교육비 칸이 한 줄 차지하지 않음", "grid-column:1 / -1" not in HTML)
 check("앱 이름", "<title>ZAM</title>" in HTML and "<h1>ZAM</h1>" in HTML)
 check("항목 필터 이름 — 교육비", "(v === '교육비' ? ' (카드포함)'" not in HTML)
@@ -161,9 +161,11 @@ check("상단 줄무늬 흰 테두리", ".stripe{height:6px" in HTML and "border
       and "border-bottom:1px solid #f5f5f3" in HTML)
 check("내역 배지 아이콘(SVG) — +/− 대신", "catIconSvg(e.category, e.type)" in HTML
       and "(isInc ? '＋' : '−')" not in HTML)
-for _c in ('신용카드', '대출', '보험', '경조사비', '교육비', '기타', '급여', '기타수입'):
+for _c in ('신용카드', '대출', '보험', '경조사비', '교육비', '급여'):
     check("항목 아이콘 정의 — " + _c, ("'" + _c + "': '<") in HTML)
-check("모르는 항목은 기본 아이콘", "CAT_ICONS[cat] || (type === 'income' ? CAT_ICONS['기타수입'] : CAT_ICONS['기타'])" in HTML)
+check("'기타' 는 악기 아이콘", "'기타': ICON_GUITAR" in HTML)
+check("'기타수입' 도 악기 아이콘", "'기타수입': ICON_GUITAR" in HTML)
+check("모르는 항목은 기본 아이콘", "(type === 'income' ? ICON_BILL : ICON_DOC)" in HTML)
 
 b = re.search(r'<meta name="app-build" content="([^"]+)">', HTML)
 check("app-build 있음", b is not None, b.group(1) if b else "")

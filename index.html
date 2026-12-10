@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAM">
-<meta name="app-build" content="20261210-12">
+<meta name="app-build" content="20261210-13">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -83,17 +83,21 @@
   .vtabs button.on{background:var(--text);border-color:var(--text);color:var(--bg);}
 
   /* ---------- 합계 ---------- */
+  /* 배경은 LG 트윈스 유니폼 — 카드 전체에 세로 핀스트라이프, 오른쪽 빈 칸에 LG TWINS 로고.
+     로고는 흰 바탕을 뺀 투명 PNG(twins-logo.png)라 다크 카드 위에 흰 판이 뜨지 않는다. */
   .sum{
     position:relative;overflow:hidden;margin:4px 0 0;border-radius:20px;padding:16px 16px 14px;
-    background:linear-gradient(180deg,#1d222a 0%,#11141a 100%);border:1px solid #2c323c;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 .9px,rgba(255,255,255,0) .9px 9.5px),
+      linear-gradient(180deg,#1d222a 0%,#11141a 100%);
+    border:1px solid #2c323c;
     color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.55);
   }
-  .sum .deco{
-    position:absolute;right:-56px;top:-46px;width:210px;height:150px;transform:rotate(-8deg);
-    background:repeating-linear-gradient(122deg,#c8102e 0 14px,#f4f4f4 14px 28px,#151515 28px 42px);
-    opacity:.11;pointer-events:none;
-    -webkit-mask-image:linear-gradient(212deg,#000 24%,rgba(0,0,0,0) 72%);
-    mask-image:linear-gradient(212deg,#000 24%,rgba(0,0,0,0) 72%);
+  .sum .twins{
+    position:absolute;right:14px;top:8px;width:118px;height:auto;
+    opacity:.30;pointer-events:none;user-select:none;
+    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 10%);
+    mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 10%);
   }
   .sum-lab{position:relative;font-size:11.5px;font-weight:800;color:#9aa1ad;letter-spacing:.02em;}
   .sum-big{position:relative;font-size:clamp(27px,8.4vw,34px);font-weight:800;letter-spacing:-.03em;
@@ -157,6 +161,13 @@
     appearance:none;text-align:left;background:none;border:0;border-top:1px solid var(--line2);}
   .list .item:first-child{border-top:0;}
   .item:active{background:var(--panel2);}
+  .item:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;}
+  .iright{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  /* 다음 달 같은 날로 복사 — 신용카드·대출·보험·교육비 줄에만 붙는다 */
+  .copybtn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    font-size:10px;font-weight:800;letter-spacing:.01em;line-height:1;padding:4px 7px 3px;
+    border-radius:6px;cursor:pointer;white-space:nowrap;}
+  .copybtn:active{background:var(--text);border-color:var(--text);color:var(--bg);}
   .ibadge{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
     border:1px solid rgba(255,255,255,.05);}
   .ibadge svg{width:19px;height:19px;display:block;}
@@ -394,7 +405,7 @@
 
 <main class="wrap">
   <section class="sum" id="sumCard">
-    <div class="deco" aria-hidden="true"></div>
+    <img class="twins" src="twins-logo.png" alt="" aria-hidden="true">
     <div class="sum-lab" id="sumLab">남은 돈</div>
     <div class="sum-big" id="sumBig">0<span class="won">원</span></div>
     <div class="sum-grid">
@@ -509,7 +520,9 @@ var CACHE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 var POLL_MS = 60000;
 
 var CAT_INCOME = ['급여', '기타수입'];
-var CAT_EXPENSE = ['신용카드', '대출', '보험', '경조사비', '교육비', '기타'];
+var CAT_EXPENSE = ['신용카드', '대출', '보험', '교육비', '경조사비', '기타'];
+/* 다음 달 같은 날로 복사할 수 있는 지출 항목 — 이 4개 줄에만 Copy 단추가 붙는다 */
+var COPY_CATS = ['신용카드', '대출', '보험', '교육비'];
 var CARD_AUTO = { '교육비': true };          // 이 항목을 고르면 '카드포함'을 자동으로 켠다
 
 var state = {
@@ -548,6 +561,30 @@ function todayStr(d){
 }
 function nowIso(){ return new Date().toISOString(); }
 function validDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+/* 다음 달 같은 날 — 그 달에 없는 날은 말일로 당긴다.
+   1월 31일 → 2월 28·29일, 12월 28일 → 다음 해 1월 28일. */
+function nextMonthDate(s){
+  var p = String(s || '').slice(0, 10).split('-');
+  if (p.length !== 3) return String(s || '');
+  var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  if (!y || !m || !d) return String(s || '');
+  var ny = y, nm = m + 1;
+  if (nm > 12){ nm = 1; ny = y + 1; }
+  var last = new Date(ny, nm, 0).getDate();      // nm월의 마지막 날
+  var nd = Math.min(d, last);
+  return ny + '-' + pad2(nm) + '-' + pad2(nd);
+}
+function canCopy(e){
+  return !!e && e.type === 'expense' && COPY_CATS.indexOf(e.category) >= 0;
+}
+/* 복사한 날짜를 알려 주는 짧은 문구 — "2027년 1월 28일로 복사됐어요" */
+function copyToastText(s){
+  var p = String(s || '').split('-');
+  if (p.length !== 3) return '다음 달로 복사됐어요';
+  return Number(p[0]) + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일로 복사됐어요';
+}
 
 /* ---------------------------------------------------------------- 데이터 */
 function normEntry(e){
@@ -1039,6 +1076,15 @@ function catCardsHtml(list, type){
 }
 
 /* 항목별 아이콘 — 내역 왼쪽 배지에 쓴다. 24×24 선 아이콘(SVG) */
+/* 악기 기타 — 지출 '기타'와 수입 '기타수입' 배지에 쓴다(Lucide guitar, ISC) */
+var ICON_GUITAR = '<path d="m11.9 12.1 4.514-4.514"/>'
+  + '<path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/>'
+  + '<path d="m6 16 2 2"/>'
+  + '<path d="M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/>';
+/* 직접 입력 항목이 쓰는 바탕 아이콘 — 수입은 지폐(그대로), 지출은 서류 */
+var ICON_BILL = '<rect x="2.4" y="6.4" width="19.2" height="11.2" rx="2.6"/><circle cx="12" cy="12" r="2.7"/>'
+  + '<path d="M6.1 12h.01M17.9 12h.01"/>';
+var ICON_DOC = '<path d="M6.2 3h9.3L19.8 7.3V21H6.2z"/><path d="M9.6 10.2h6.6M9.6 13.9h6.6M9.6 17.6h3.6"/>';
 var CAT_ICONS = {
   '신용카드': '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',
   '대출': '<path d="M3 10.2 12 4l9 6.2"/><path d="M5.2 10.4V19M9.4 10.4V19M14.6 10.4V19M18.8 10.4V19"/><path d="M3 20.4h18"/>',
@@ -1050,15 +1096,17 @@ var CAT_ICONS = {
         + '<path d="M12 8.6c1.6 0 4.4-.6 4.4-2.4a2.1 2.1 0 0 0-4.2-1c-.2.4-.2 3.4-.2 3.4z"/>',
   '교육비': '<path d="M12 6.6C10.1 5.1 7.6 4.4 4 4.4v13.1c3.6 0 6.1.7 8 2.2 1.9-1.5 4.4-2.2 8-2.2V4.4c-3.6 0-6.1.7-8 2.2z"/>'
         + '<path d="M12 6.6v13.1"/>',
-  '기타': '<path d="M6.2 3h9.3L19.8 7.3V21H6.2z"/><path d="M9.6 10.2h6.6M9.6 13.9h6.6M9.6 17.6h3.6"/>',
+  '기타': ICON_GUITAR,
   '급여': '<ellipse cx="12" cy="6.6" rx="6.6" ry="2.8"/>'
         + '<path d="M5.4 6.6v5.1c0 1.5 3 2.8 6.6 2.8s6.6-1.3 6.6-2.8V6.6"/>'
         + '<path d="M5.4 11.7v5.1c0 1.5 3 2.8 6.6 2.8s6.6-1.3 6.6-2.8v-5.1"/>',
-  '기타수입': '<rect x="2.4" y="6.4" width="19.2" height="11.2" rx="2.6"/><circle cx="12" cy="12" r="2.7"/>'
-        + '<path d="M6.1 12h.01M17.9 12h.01"/>'
+  '기타수입': ICON_GUITAR
 };
 function catIconSvg(cat, type){
-  var body = CAT_ICONS[cat] || (type === 'income' ? CAT_ICONS['기타수입'] : CAT_ICONS['기타']);
+  var key = String(cat == null ? '' : cat).trim();
+  var body = Object.prototype.hasOwnProperty.call(CAT_ICONS, key)
+    ? CAT_ICONS[key]
+    : (type === 'income' ? ICON_BILL : ICON_DOC);
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"'
     + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
     + body + '</svg>';
@@ -1097,13 +1145,18 @@ function renderList(){
     for (var m = 0; m < grp.items.length; m++){
       var e = grp.items[m];
       var isInc = e.type === 'income';
-      html += '<button type="button" class="item" data-id="' + esc(e.id) + '">'
+      html += '<div class="item" role="button" tabindex="0" data-id="' + esc(e.id) + '">'
         + '<span class="ibadge ' + (isInc ? 'inc' : 'exp') + '">' + catIconSvg(e.category, e.type) + '</span>'
         + '<span class="imain"><span class="ititle"><span class="tn">' + esc(e.category) + '</span>'
         + (e.exclude_total ? '<span class="ichip">카드포함</span>' : '') + '</span>'
         + '<span class="isub">' + esc(e.memo || (isInc ? '수입' : '지출')) + '</span></span>'
-        + '<span class="iamt ' + (isInc ? 'inc' : 'exp') + '">'
-        + (isInc ? '+' : '−') + comma(e.amount) + '</span></button>';
+        + '<span class="iright"><span class="iamt ' + (isInc ? 'inc' : 'exp') + '">'
+        + (isInc ? '+' : '−') + comma(e.amount) + '</span>'
+        + (canCopy(e)
+            ? '<button type="button" class="copybtn" data-copy="' + esc(e.id) + '"'
+              + ' aria-label="' + esc(e.category) + ' ' + comma(e.amount) + '원을 다음 달 같은 날로 복사">Copy</button>'
+            : '')
+        + '</span></div>';
     }
     html += '</div></div>';
   }
@@ -1111,6 +1164,20 @@ function renderList(){
   var items = box.querySelectorAll('.item');
   for (var n = 0; n < items.length; n++){
     items[n].addEventListener('click', function(){ openEdit(this.getAttribute('data-id')); });
+    items[n].addEventListener('keydown', function(ev){
+      // div 로 바꾼 줄 — 키보드로도 수정 창이 열리게
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar'){
+        ev.preventDefault();
+        openEdit(this.getAttribute('data-id'));
+      }
+    });
+  }
+  var cbs = box.querySelectorAll('.copybtn');
+  for (var c = 0; c < cbs.length; c++){
+    cbs[c].addEventListener('click', function(ev){
+      ev.stopPropagation();          // 수정 창이 같이 열리지 않게
+      copyToNextMonth(this.getAttribute('data-copy'));
+    });
   }
 }
 
@@ -1497,6 +1564,24 @@ function deleteEntry(id){
     toast('서버에 못 닿았습니다. 연결되면 다시 지웁니다');
     return true;
   });
+}
+
+/* 다음 달 같은 날로 복사 — 신용카드·대출·보험·교육비 줄의 Copy 단추.
+   같은 구분·항목·금액·내용·카드포함 여부로 다음 달 같은 날(말일 보정) 새 내역을 넣는다. */
+function copyToNextMonth(id){
+  var src = null;
+  for (var i = 0; i < state.entries.length; i++){
+    if (state.entries[i].id === id){ src = state.entries[i]; break; }
+  }
+  if (!src || !canCopy(src)) return Promise.resolve(false);
+  var date = nextMonthDate(src.date);
+  var copy = normEntry({
+    date: date, type: src.type, category: src.category,
+    amount: src.amount, memo: src.memo, exclude_total: src.exclude_total
+  });
+  var p = saveEntry(copy);        // 화면 + 이 기기 + 서버 큐까지 한 번에
+  toast(copyToastText(date));
+  return p;
 }
 
 /* ---------------------------------------------------------------- 시트 */
@@ -1959,7 +2044,9 @@ if (typeof document !== 'undefined'){
 if (typeof module !== 'undefined' && module.exports){
   module.exports = { normEntry: normEntry, normList: normList, filterEntries: filterEntries,
     calcTotals: calcTotals, catTotals: catTotals, monthRows: monthRows, yearList: yearList,
-    catList: catList, comma: comma, groupByDate: groupByDate, catSum: catSum };
+    catList: catList, comma: comma, groupByDate: groupByDate, catSum: catSum,
+    nextMonthDate: nextMonthDate, copyToastText: copyToastText, canCopy: canCopy,
+    catIconSvg: catIconSvg, CAT_EXPENSE: CAT_EXPENSE, CAT_INCOME: CAT_INCOME, COPY_CATS: COPY_CATS };
 }
 </script>
 </body>

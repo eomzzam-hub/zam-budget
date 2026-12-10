@@ -29,7 +29,7 @@ for i in $(seq 1 40); do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
   echo "  시도 $i: HTTP $code"
   if [ "$code" = "200" ]; then
-    if curl -s "$URL" | grep -q 'app-build" content="20261210-12'; then
+    if curl -s "$URL" | grep -q 'app-build" content="20261210-13'; then
       echo "· 배포 완료: $URL"
       exit 0
     fi
