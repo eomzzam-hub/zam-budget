@@ -656,8 +656,11 @@ function readLocal(){
   return null;
 }
 function writeLocal(entries){
-  try { localStorage.setItem(DATA_KEY, JSON.stringify({ v: 1, t: Date.now(), entries: entries })); return true; }
-  catch (e) { return false; }
+  var ok = false;
+  try { localStorage.setItem(DATA_KEY, JSON.stringify({ v: 1, t: Date.now(), entries: entries })); ok = true; }
+  catch (e) { ok = false; }
+  cacheSave(entries);       // 다음에 켜자마자 그릴 목록도 같이 맞춰 둔다
+  return ok;
 }
 
 function pinTag(pin){
@@ -1063,7 +1066,8 @@ function unlock(pin){
   }
 
   return apiGet('getData').then(function(data){
-    var list = normList((data && data.entries) || []);
+    return maybeMigrate(normList((data && data.entries) || []));
+  }).then(function(list){
     savePin(p);
     state.pendingPin = '';
     state.mode = 'server';
@@ -1112,6 +1116,26 @@ function setSync(on){
   if (el) el.classList.toggle('on', !!on);
 }
 
+/* 이 기기에만 있던 기록을 서버로 한 번만 올린다(서버가 비어 있을 때).
+   서버에 이미 기록이 있으면 건드리지 않는다. */
+function migrated(){ try { return localStorage.getItem('zam_budget_migrated') === '1'; } catch (e) { return false; } }
+function markMigrated(){ try { localStorage.setItem('zam_budget_migrated', '1'); } catch (e) {} }
+function maybeMigrate(serverList){
+  var local = readLocal() || [];
+  if (migrated() || serverList.length || !local.length) return Promise.resolve(serverList);
+  var i = 0;
+  function next(){
+    if (i >= local.length){
+      markMigrated();
+      return apiGet('getData').then(function(d){ return normList((d && d.entries) || []); },
+                                     function(){ return local; });
+    }
+    var e = local[i++];
+    return apiPost('saveEntry', { entry: e }).then(next, function(){ return local; });
+  }
+  return next();
+}
+
 function adopt(list){
   state.entries = normList(list);
   state.lastSync = Date.now();
@@ -1133,8 +1157,10 @@ function syncNow(quiet){
     }
     return apiGet('getData');
   }).then(function(data){
+    return maybeMigrate(normList((data && data.entries) || []));
+  }).then(function(list){
     state.mode = 'server';
-    adopt((data && data.entries) || []);
+    adopt(list);
     return true;
   }).catch(function(err){
     if (err && err.code === 'PIN_INVALID'){
@@ -1503,19 +1529,14 @@ function boot(){
   }
 
   var pin = storedPin();
-  var cached = pin ? cacheLoad() : null;
-  if (cached && cached.length){
-    state.entries = normList(cached);
-    state.ready = true;
-    hideLock();
-    renderAll();
-    if (API_URL) syncNow(true);
-  } else if (pin && !API_URL){
-    var local = readLocal();
+  if (pin){
+    // 기억한 PIN 이 있으면 서버 응답을 기다리지 않고 이 기기의 마지막 목록으로 바로 연다.
+    var local = readLocal() || cacheLoad();
     state.entries = normList(local || []);
     state.ready = true;
     hideLock();
     renderAll();
+    if (API_URL) syncNow(true);
   } else {
     renderAll();
     showLock('');
