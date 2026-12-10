@@ -53,7 +53,9 @@ https://eomzzam-hub.github.io/zam-budget/
 2. `downloads/zam_budget_Code_gs.txt` 내용을 통째로 붙여넣고 저장
 3. (선택) 편집기에서 `setup` 한 번 실행 → `내역` 탭과 머리글이 만들어진다
 4. 배포 → 새 배포 → 유형 `웹 앱` · 실행 `나` · 액세스 `모든 사용자` → 배포
-5. 나온 `/exec` 주소를 알려 주면 `index.html` 의 `var API_URL = '';` 에 넣고 푸시한다
+5. 나온 `/exec` 주소를 앱에 넣는다 — `python3 set-api-url.py https://script.google.com/macros/s/.../exec`
+   (주소를 넣고 `app-build`·서비스 워커 캐시 이름을 함께 올린 뒤 푸시하면 설치된 앱도 새 화면으로 바뀐다)
+6. 주소를 넣기 전에도 앱은 **이 기기 저장 모드**로 그대로 쓸 수 있고, 주소를 넣고 처음 열 때 이 기기에 있던 기록을 서버로 한 번 옮긴다
 
 ### 2) GitHub Pages
 
