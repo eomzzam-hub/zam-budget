@@ -1,5 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>ZAM 390</title>
-<style>html,body{margin:0;padding:0;background:#0c0e12;}
-iframe{display:block;width:390px;height:845px;border:0;}</style></head>
-<body><iframe src="../index.html"></iframe></body></html>
+<style>html,body{margin:0;padding:0;background:#0c0e12;overflow:hidden;}
+iframe{display:block;border:0;}</style></head>
+<body><iframe id="f" src="../index.html" width="390" height="845"></iframe>
+<script>
+// 안쪽 화면이 정확히 390px 이 되게 스크롤바 폭만큼 넓혀 잡는다(휴대폰 화면 확인용)
+var f = document.getElementById('f');
+function fit(){
+  var extra = 390 - f.contentWindow.innerWidth;
+  if (extra > 0) f.style.width = (390 + extra) + 'px';
+}
+f.addEventListener('load', function(){ fit(); setTimeout(fit, 300); setTimeout(fit, 1200); });
+</script></body></html>
