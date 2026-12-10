@@ -885,7 +885,7 @@ function renderSummary(){
   var hint = $('sumHint');
   if (hint){
     var bits = [];
-    if (t.excluded > 0) bits.push('카드포함 <b>' + won(t.excluded) + '</b>은(는) 총 지출에서 뺐습니다');
+    if (t.excluded > 0) bits.push('카드포함 <b>' + won(t.excluded) + '</b>은 총 지출에서 뺐습니다');
     if (!list.length) bits.push('이 기간에 기록이 없습니다');
     hint.innerHTML = bits.join(' · ');
     hint.classList.toggle('hide', !bits.length);
