@@ -108,7 +108,8 @@ yl = call("yearList", entries, 2026)
 check("연도 목록 내림차순", yl == ["2026", "2025"], yl)
 
 cl = call("catList", entries, "expense")
-check("지출 항목 7개", len(cl) == 7 and cl[-1] == "교육비", cl)
+check("지출 항목 6개", len(cl) == 6 and cl[-1] == "기타" and "교육비" in cl, cl)
+check("특별지출 없음", "특별지출" not in cl, cl)
 check("수입 기본 2개", call("catList", entries, "income") == ["급여", "기타수입"], call("catList", entries, "income"))
 
 custom = call("normList", ROWS + [{"id": "g", "date": "2026-12-09", "type": "income",
@@ -140,8 +141,12 @@ check("교육비 자동 카드포함", "CARD_AUTO = { '교육비': true }" in HT
 check("카드포함 토글", 'id="fExBtn"' in HTML and "카드포함 (총합계 제외)" in HTML)
 check("삭제 단추(수정)", 'id="fDel"' in HTML)
 check("수입 항목 급여·기타수입", "CAT_INCOME = ['급여', '기타수입']" in HTML)
-check("지출 6+교육비", "CAT_EXPENSE = ['신용카드', '대출', '보험', '특별지출', '경조사비', '기타', '교육비']" in HTML)
-check("앱 이름", "<title>ZAM 수입 지출 관리</title>" in HTML)
+check("지출 6개(3×2)", "CAT_EXPENSE = ['신용카드', '대출', '보험', '경조사비', '교육비', '기타']" in HTML)
+check("교육비 칸이 한 줄 차지하지 않음", "grid-column:1 / -1" not in HTML)
+check("앱 이름", "<title>ZAM</title>" in HTML and "<h1>ZAM</h1>" in HTML)
+check("항목 필터 이름 — 교육비", "(v === '교육비' ? ' (카드포함)'" not in HTML)
+check("다크 모드", "color-scheme:dark" in HTML and 'name="theme-color" content="#050506"' in HTML)
+check("다크 배경", "--bg:#0c0e12" in HTML and "prefers-color-scheme" not in HTML)
 check("manifest 연결", 'href="manifest.json"' in HTML)
 check("서비스 워커 등록", "serviceWorker" in HTML and "sw.js" in HTML)
 check("캐시 먼저 그리기", "cacheLoad()" in HTML and "cacheSave(" in HTML)
@@ -152,7 +157,9 @@ b = re.search(r'<meta name="app-build" content="([^"]+)">', HTML)
 check("app-build 있음", b is not None, b.group(1) if b else "")
 
 man = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-check("manifest 이름", man["name"] == "ZAM 수입 지출 관리" and man["short_name"] == "ZAM 가계부", man["name"])
+check("manifest 이름", man["name"] == "ZAM" and man["short_name"] == "ZAM", man["name"])
+check("manifest 다크 배경·주제색", man["background_color"] == "#0c0e12" and man["theme_color"] == "#050506",
+      (man["background_color"], man["theme_color"]))
 check("아이콘 192·512", [i["sizes"] for i in man["icons"]] == ["192x192", "512x512"], man["icons"])
 check("세로 고정·standalone", man["display"] == "standalone" and man["orientation"] == "portrait")
 

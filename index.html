@@ -3,37 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="ZAM 수입 지출 관리 · 월별 수입과 지출 정리">
-<meta name="application-name" content="ZAM 가계부">
+<meta name="theme-color" content="#050506">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="ZAM · 월별 수입과 지출 정리">
+<meta name="application-name" content="ZAM">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ZAM 가계부">
-<meta name="app-build" content="20261210-6">
+<meta name="apple-mobile-web-app-title" content="ZAM">
+<meta name="app-build" content="20261210-7">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-<title>ZAM 수입 지출 관리</title>
+<title>ZAM</title>
 <style>
   :root{
-    --bg:#f4f5f7; --panel:#ffffff; --panel2:#f7f8fa; --line:#e6e9ef; --line2:#eef0f5;
-    --text:#14161b; --muted:#6b7280; --faint:#9aa1ad;
-    --red:#c8102e; --red-bg:#fdeff1;
-    --income:#0b7a4b; --income-bg:#e6f6ee;
-    --expense:#c8102e;
-    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 30px rgba(16,24,40,.07);
+    color-scheme:dark;
+    --bg:#0c0e12; --panel:#15181e; --panel2:#1b1f27; --line:#2a2f39; --line2:#21252d;
+    --text:#eceff4; --muted:#9aa4b4; --faint:#737d8c;
+    --red:#ff3b52; --red-bg:#2c1219;
+    --income:#3ddc84; --income-bg:#10301f;
+    --expense:#ff7b8b;
+    --shadow:0 1px 2px rgba(0,0,0,.55), 0 14px 34px rgba(0,0,0,.5);
     --r:16px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d0e11; --panel:#16181d; --panel2:#1c1f25; --line:#282c34; --line2:#21242b;
-      --text:#eceff4; --muted:#98a1b0; --faint:#6d7684;
-      --red:#ff5d73; --red-bg:#2b1218;
-      --income:#4ade80; --income-bg:#12301f;
-      --expense:#ff7b8b;
-      --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.45);
-    }
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;overscroll-behavior-y:contain;}
@@ -89,12 +81,13 @@
   /* ---------- 합계 ---------- */
   .sum{
     position:relative;overflow:hidden;margin:4px 0 0;border-radius:20px;padding:16px 16px 14px;
-    background:#101113;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);
+    background:linear-gradient(180deg,#1d222a 0%,#11141a 100%);border:1px solid #2c323c;
+    color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.55);
   }
   .sum .deco{
     position:absolute;right:-56px;top:-46px;width:210px;height:150px;transform:rotate(-8deg);
     background:repeating-linear-gradient(122deg,#c8102e 0 14px,#f4f4f4 14px 28px,#151515 28px 42px);
-    opacity:.11;pointer-events:none;
+    opacity:.15;pointer-events:none;
   }
   .sum-lab{position:relative;font-size:11.5px;font-weight:800;color:#9aa1ad;letter-spacing:.02em;}
   .sum-big{position:relative;font-size:clamp(27px,8.4vw,34px);font-weight:800;letter-spacing:-.03em;
@@ -137,7 +130,7 @@
   .catcard .cv.zero{color:var(--faint);}
   .catcard .cs{font-size:9.5px;font-weight:800;color:var(--faint);letter-spacing:-.01em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .catcard .cs.ex{color:#b07a00;}
+  .catcard .cs.ex{color:#fbbf24;}
   .catgrid + .catlab{margin-top:12px;}
   .catlab{font-size:11px;font-weight:800;color:var(--faint);letter-spacing:.02em;margin:0 2px 6px;}
   .catempty{font-size:12px;color:var(--faint);font-weight:700;padding:2px;}
@@ -161,7 +154,7 @@
     white-space:nowrap;overflow:hidden;}
   .ititle .tn{overflow:hidden;text-overflow:ellipsis;}
   .ichip{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:5px;
-    background:#fff4d6;color:#8a6100;letter-spacing:-.01em;}
+    background:rgba(255,212,121,.16);color:#ffd479;letter-spacing:-.01em;}
   .isub{font-size:11.5px;color:var(--faint);font-weight:700;margin-top:1px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .iamt{flex:0 0 auto;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
@@ -193,9 +186,9 @@
   /* ---------- 추가 버튼 ---------- */
   .fab{
     position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:18;
-    height:52px;padding:0 20px 0 16px;border-radius:26px;border:0;background:#c8102e;color:#fff;
+    height:52px;padding:0 20px 0 16px;border-radius:26px;border:0;background:#d61b34;color:#fff;
     font-size:14.5px;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:7px;
-    box-shadow:0 8px 22px rgba(200,16,46,.38);cursor:pointer;
+    box-shadow:0 10px 26px rgba(214,27,52,.42);cursor:pointer;
   }
   .fab:active{transform:scale(.97);}
   .fab .plus{font-size:19px;font-weight:700;line-height:1;margin-top:-1px;}
@@ -216,9 +209,9 @@
     font-size:22px;font-weight:800;letter-spacing:.28em;text-align:center;padding:11px 6px 11px 16px;
     border-radius:12px;outline:none;
   }
-  .lock-form input:focus{border-color:#c8102e;}
+  .lock-form input:focus{border-color:#ff3b52;}
   .lock-form button{
-    flex:0 0 auto;border:1px solid #c8102e;background:#c8102e;color:#fff;font-size:14px;font-weight:800;
+    flex:0 0 auto;border:1px solid #d61b34;background:#d61b34;color:#fff;font-size:14px;font-weight:800;
     padding:0 16px;border-radius:12px;cursor:pointer;
   }
   .lock-form button[disabled]{opacity:.55;}
@@ -226,11 +219,12 @@
   .lock-msg.info{color:#8b93a1;}
 
   /* ---------- 시트 ---------- */
-  .backdrop{position:fixed;inset:0;z-index:40;background:rgba(8,9,12,.45);opacity:0;pointer-events:none;
+  .backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.66);opacity:0;pointer-events:none;
     transition:opacity .18s ease;}
   .backdrop.show{opacity:1;pointer-events:auto;}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);
-    border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28);
+    border-top:1px solid var(--line);
+    border-radius:20px 20px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.6);
     transform:translateY(102%);transition:transform .22s cubic-bezier(.3,.8,.4,1);
     max-height:92vh;display:flex;flex-direction:column;}
   .sheet.show{transform:translateY(0);}
@@ -249,7 +243,8 @@
     width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);
     font-size:15px;font-weight:700;padding:11px 12px;border-radius:12px;outline:none;
   }
-  .fin:focus{border-color:var(--red);background:var(--panel);}
+  .fin:focus{border-color:var(--red);background:#212630;}
+  input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(1.7);opacity:.8;cursor:pointer;}
   .fin.amount{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:right;
     padding-right:34px;}
   .amount-wrap{position:relative;}
@@ -259,25 +254,26 @@
   .seg2{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
   .seg2 button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
     font-size:14px;font-weight:800;padding:11px 8px;border-radius:12px;cursor:pointer;}
-  .seg2 button.on.exp{background:var(--red);border-color:var(--red);color:#fff;}
-  .seg2 button.on.inc{background:#0b7a4b;border-color:#0b7a4b;color:#fff;}
+  .seg2 button.on.exp{background:#dc2626;border-color:#dc2626;color:#fff;}
+  .seg2 button.on.inc{background:#15803d;border-color:#15803d;color:#fff;}
 
   .catpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
   .catpick button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);
     font-size:12.5px;font-weight:800;padding:11px 4px;border-radius:11px;cursor:pointer;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .catpick button.on{background:var(--text);border-color:var(--text);color:var(--bg);}
-  .catpick button.edu{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:6px;}
-  .catpick button.edu .tag{font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:5px;
-    background:#fff4d6;color:#8a6100;}
-  .catpick button.edu.on .tag{background:rgba(255,255,255,.18);color:#ffe9b3;}
+  .catpick button.edu{display:flex;align-items:center;justify-content:center;gap:4px;
+    padding-left:2px;padding-right:2px;font-size:12px;}
+  .catpick button.edu .tag{flex:0 0 auto;font-size:9px;font-weight:800;padding:2px 3px;border-radius:4px;
+    background:rgba(255,212,121,.16);color:#ffd479;letter-spacing:-.02em;}
+  .catpick button.edu.on .tag{background:rgba(0,0,0,.14);color:#8a5a00;}
 
   .switch{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel2);
     border-radius:12px;padding:11px 12px;margin-top:6px;cursor:pointer;text-align:left;width:100%;}
   .switch .txt{flex:1 1 auto;min-width:0;}
   .switch .txt b{display:block;font-size:13px;font-weight:800;letter-spacing:-.01em;}
   .switch .txt span{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.35;}
-  .sw{flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:#d4d8df;position:relative;
+  .sw{flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:#3a414d;position:relative;
     transition:background .15s ease;border:0;padding:0;}
   .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
     transition:left .15s ease;box-shadow:0 1px 3px rgba(0,0,0,.25);}
@@ -287,13 +283,13 @@
   .savebtn{flex:1 1 auto;border:0;border-radius:12px;background:var(--text);color:var(--bg);
     font-size:15px;font-weight:800;padding:13px 10px;cursor:pointer;}
   .savebtn[disabled]{opacity:.5;}
-  .delbtn{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:#d92d20;
+  .delbtn{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:#ff6b6b;
     font-size:14px;font-weight:800;padding:13px 15px;border-radius:12px;cursor:pointer;}
-  .delbtn.arm{background:#d92d20;border-color:#d92d20;color:#fff;}
+  .delbtn.arm{background:#dc2626;border-color:#dc2626;color:#fff;}
 
   .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);
-    background:#111318;color:#fff;font-size:12.5px;font-weight:800;padding:9px 15px;border-radius:999px;
-    box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+    background:#232a34;border:1px solid #3a414d;color:#f2f5f9;font-size:12.5px;font-weight:800;padding:9px 15px;border-radius:999px;
+    box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
     z-index:70;max-width:88vw;text-align:center;}
   .toast.show{opacity:1;transform:translate(-50%,0);}
 
@@ -309,8 +305,8 @@
 
 <div class="lock show" id="lockScreen">
   <div class="lock-in">
-    <div class="lock-logo"><img src="icon-192.png" alt="ZAM 수입 지출 관리" width="92" height="92"></div>
-    <h2>ZAM 수입 지출 관리</h2>
+    <div class="lock-logo"><img src="icon-192.png" alt="ZAM" width="92" height="92"></div>
+    <h2>ZAM</h2>
     <p>비밀번호를 입력하세요</p>
     <form class="lock-form" id="lockForm" autocomplete="off">
       <input type="password" id="lockPin" inputmode="numeric" pattern="[0-9]*" maxlength="12"
@@ -325,7 +321,7 @@
   <div class="top-in">
     <img class="logo" src="icon-192.png" alt="" width="44" height="44">
     <div class="brand">
-      <h1>ZAM 수입 지출 관리</h1>
+      <h1>ZAM</h1>
       <div class="brandmeta" id="brandMeta">불러오는 중…</div>
     </div>
     <button class="icon-btn" id="btnLock" type="button" title="잠금" aria-label="잠금">🔒</button>
@@ -438,7 +434,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ================================================================ ZAM 수입 지출 관리
+/* ================================================================ ZAM
    구글 시트(Apps Script 웹 앱) + 이 기기 저장(localStorage) 겸용.
    · API_URL 이 비어 있거나 서버에 닿지 않으면 이 기기에만 저장하고 그대로 동작한다.
    · PIN 은 처음 한 번만 입력하면 기기에 기억한다(잠금 버튼을 누르면 지운다).
@@ -456,7 +452,7 @@ var CACHE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 var POLL_MS = 60000;
 
 var CAT_INCOME = ['급여', '기타수입'];
-var CAT_EXPENSE = ['신용카드', '대출', '보험', '특별지출', '경조사비', '기타', '교육비'];
+var CAT_EXPENSE = ['신용카드', '대출', '보험', '경조사비', '교육비', '기타'];
 var CARD_AUTO = { '교육비': true };          // 이 항목을 고르면 '카드포함'을 자동으로 켠다
 
 var state = {
@@ -846,7 +842,7 @@ function renderFilters(){
   }
   function opt(v){
     return '<option value="' + esc(v) + '"' + (state.cat === v ? ' selected' : '') + '>'
-      + esc(v) + (v === '교육비' ? ' (카드포함)' : '') + '</option>';
+      + esc(v) + '</option>';
   }
   var tabs = document.querySelectorAll('.vtabs button');
   for (var t = 0; t < tabs.length; t++){

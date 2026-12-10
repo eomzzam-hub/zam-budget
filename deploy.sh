@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ZAM 수입 지출 관리 앱을 GitHub Pages(eomzzam-hub/zam-budget)로 배포한다.
+# ZAM 앱을 GitHub Pages(eomzzam-hub/zam-budget)로 배포한다.
 # 사용: bash deploy.sh
 # 전제: gh / git 로그인 완료. 저장소가 없으면 먼저 GitHub에서 만들어 두어야 한다
 #       (GitHub 연결에 저장소 만들기 권한이 없으면 gh repo create 가 거부된다).
@@ -10,7 +10,7 @@ URL=https://eomzzam-hub.github.io/zam-budget/
 
 if ! gh repo view "$REPO" >/dev/null 2>&1; then
   echo "· 저장소 $REPO 가 없습니다. GitHub에서 빈 저장소(public)를 먼저 만들어 주세요."
-  gh repo create "$REPO" --public --description "ZAM 수입 지출 관리 (PWA)" || {
+  gh repo create "$REPO" --public --description "ZAM (PWA)" || {
     echo "  (저장소를 만들지 못했습니다 — GitHub에서 직접 만들어 주세요)"; exit 1; }
 fi
 
@@ -29,7 +29,7 @@ for i in $(seq 1 40); do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
   echo "  시도 $i: HTTP $code"
   if [ "$code" = "200" ]; then
-    if curl -s "$URL" | grep -q 'ZAM 수입 지출 관리'; then
+    if curl -s "$URL" | grep -q 'app-build" content="20261210-7'; then
       echo "· 배포 완료: $URL"
       exit 0
     fi

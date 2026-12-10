@@ -1,17 +1,21 @@
 {
-  "name": "ZAM 수입 지출 관리",
-  "short_name": "ZAM 가계부",
-  "description": "ZAM 수입 지출 관리 · 월별 수입과 지출 정리",
+  "name": "ZAM",
+  "short_name": "ZAM",
+  "description": "ZAM · 월별 수입과 지출 정리",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0c0e12",
+  "theme_color": "#050506",
   "icons": [
     {
       "src": "icon-192.png",
