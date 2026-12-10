@@ -98,7 +98,7 @@ check("created_at 유지", r["data"]["entries"][0]["created_at"] == data["entrie
 
 print("[5] 카드포함 · 날짜 · 금액")
 r = do_post(ctx, {"pin": "810716", "action": "saveEntry", "entry": {
-    "date": "2026.12.5", "type": "expense", "category": "교육비", "amount": 250000.4,
+    "date": "2026.12.5", "type": "expense", "category": "교육", "amount": 250000.4,
     "memo": "태권도", "exclude_total": True}})
 e = r["data"]["entries"][0]
 check("날짜 서식 통일(2026-12-05)", e["date"] == "2026-12-05", e["date"])

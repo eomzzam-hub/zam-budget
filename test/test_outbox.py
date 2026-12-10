@@ -147,7 +147,7 @@ ctx3 = build()
 start(ctx3)
 ev(ctx3, "saveEntry({date:'2026-12-10', type:'expense', category:'기타', amount:1000, memo:'먼저'})")
 ev(ctx3, "__holdGet = true; syncNow(true);")     # 옛 목록을 향한 요청을 붙잡아 둔다
-ev(ctx3, "saveEntry({date:'2026-12-10', type:'expense', category:'교육비', amount:250000, memo:'학원'})")
+ev(ctx3, "saveEntry({date:'2026-12-10', type:'expense', category:'교육', amount:250000, memo:'학원'})")
 check("새 저장이 서버에 들어감", rows(ctx3) == 2, rows(ctx3))
 ev(ctx3, "var f = __defer.shift(); if (f) f();")   # 옛 응답 도착(그때는 1건)
 check("옛 응답에 화면이 되돌아가지 않음", js(ctx3, "state.entries.length") == 2, js(ctx3, "state.entries.length"))

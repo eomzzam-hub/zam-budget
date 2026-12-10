@@ -5,7 +5,7 @@
 1) 저장 한 번에 요청 1회 — 쓰기 응답에 최신 목록이 함께 와서 다시 읽지 않는다
 2) 수정도 1회 — 시트 한 줄 유지
 3) 삭제도 1회 — 목록에서 빠진다
-4) 카드포함(교육비) 왕복, 금액·날짜 보존
+4) 카드포함(교육) 왕복, 금액·날짜 보존
 5) 잠금 상태에서 PIN 이 틀리면 서버가 PIN_INVALID, 앱이 '비밀번호가 틀렸습니다'
 6) 이 기기에만 있던 기록을 서버로 옮긴다(서버가 비었을 때 한 번)
 
@@ -127,12 +127,12 @@ check("메모 바뀜", js("state.entries[0].memo") == "카드값 정정")
 
 print("[3] 카드포함 왕복")
 reset_calls()
-ev("saveEntry({date:'2026-12-05', type:'expense', category:'교육비', amount:250000, exclude_total:true, memo:'태권도'})")
+ev("saveEntry({date:'2026-12-05', type:'expense', category:'교육', amount:250000, exclude_total:true, memo:'태권도'})")
 check("요청 1회", calls() == 1, calls())
-edu = js("state.entries.filter(function(e){return e.category==='교육비';})[0]")
+edu = js("state.entries.filter(function(e){return e.category==='교육';})[0]")
 check("카드포함 유지", edu["exclude_total"] is True, edu)
 check("총 지출에서 빠짐", js("calcTotals(state.entries).expense") == 500000, js("calcTotals(state.entries)"))
-check("항목 합계엔 들어감", js("catTotals(state.entries).filter(function(c){return c.category==='교육비';})[0].amount") == 250000)
+check("항목 합계엔 들어감", js("catTotals(state.entries).filter(function(c){return c.category==='교육';})[0].amount") == 250000)
 
 print("[4] 삭제 — 왕복 1회")
 reset_calls()

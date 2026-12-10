@@ -148,9 +148,9 @@ check("캐시에도 남는다", js("cacheLoad().length") == 1)
 check("금액", js("state.entries[0].amount") == 452000)
 check("id 생김", js("state.entries[0].id").startswith("e"), js("state.entries[0].id"))
 
-ev("saveEntry({date:'2026-12-05', type:'expense', category:'교육비', amount:250000, exclude_total:true, memo:'태권도'})")
+ev("saveEntry({date:'2026-12-05', type:'expense', category:'교육', amount:250000, exclude_total:true, memo:'태권도'})")
 check("2건", js("state.entries.length") == 2)
-check("교육비 카드포함", js("state.entries[0].exclude_total") is True)
+check("교육 카드포함", js("state.entries[0].exclude_total") is True)
 check("총 지출에서 빠짐", js("calcTotals(state.entries).expense") == 452000,
       js("calcTotals(state.entries)"))
 check("남은 돈", js("calcTotals(state.entries).remain") == -452000)

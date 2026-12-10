@@ -4,9 +4,9 @@
 
 1) 다음 달 같은 날 — 해 넘김, 말일 보정(1/31→2/28·2/29, 3/31→4/30), 윤년
 2) 복사 안내 문구
-3) Copy 단추는 신용카드·대출·보험·교육비(지출)에만
+3) Copy 단추는 신용카드·대출·보험·교육·통신(지출)에만
 4) '기타'·'기타수입'은 악기 기타 아이콘, 직접 입력 수입은 지폐 아이콘 그대로
-5) 지출 항목 순서 — 교육비 다음 경조사비 (요약·입력·필터가 같은 목록을 쓴다)
+5) 지출 항목 순서 — 교육 다음 통신 (요약·입력·필터가 같은 목록을 쓴다)
 6) 화면 — Copy 단추, twins-logo.png, 사선 무늬 제거, 세로 핀스트라이프
 
 사용: python3 test/test_copy.py
@@ -73,12 +73,19 @@ check("복사 안내 문구", call("copyToastText", "2027-01-28") == "2027년 1�
       call("copyToastText", "2027-01-28"))
 
 print("[3] Copy 단추가 붙는 항목")
-for c in ("신용카드", "대출", "보험", "교육비"):
+for c in ("신용카드", "대출", "보험", "교육", "통신"):
     ok = call("canCopy", {"type": "expense", "category": c})
     check("지출 " + c, ok is True, ok)
-for c in ("경조사비", "기타", "급여", "기타수입", "용돈"):
+for c in ("기타", "급여", "기타수입", "용돈"):
     ok = call("canCopy", {"type": "expense", "category": c})
     check("지출 " + c + " 는 없음", ok is False, ok)
+legacy = call("normEntry", {"type": "expense", "category": "교육비", "amount": 1})
+check("예전 교육비 줄도 Copy 대상", call("canCopy", legacy) is True, legacy)
+for c in ("교육비", "경조사비"):
+    ok = call("canCopy", {"type": "expense", "category": c})
+    check("예전 이름 그대로는 " + c + " 아님(읽을 때 바뀐다)", ok is False, ok)
+check("Copy 대상 항목 목록에 통신 포함", js("module.exports.COPY_CATS") == ["신용카드", "대출", "보험", "교육", "통신"],
+      js("module.exports.COPY_CATS"))
 check("수입은 항목이 같아도 없음", call("canCopy", {"type": "income", "category": "보험"}) is False)
 
 print("[4] 기타 아이콘")
@@ -95,7 +102,7 @@ check("아이콘은 SVG", g_exp.startswith("<svg") and g_exp.endswith("</svg>"))
 
 print("[5] 지출 항목 순서")
 order = js("module.exports.CAT_EXPENSE")
-check("순서", order == ["신용카드", "대출", "보험", "교육비", "경조사비", "기타"], order)
+check("순서", order == ["신용카드", "대출", "보험", "교육", "통신", "기타"], order)
 check("6개 그대로", len(order) == 6, len(order))
 income = js("module.exports.CAT_INCOME")
 check("수입은 급여·기타수입", income == ["급여", "기타수입"], income)
